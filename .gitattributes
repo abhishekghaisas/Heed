@@ -1,0 +1,5 @@
+# Store text files with LF line endings so editors and download tools cannot make every file look modified.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary

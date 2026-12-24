@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.DS_Store
+
+# Staging artefacts (contain real device/account data: keep local)
+*.jsonl
+probe_out/
+
+# Delivery helpers (not part of the project)
+CHECKSUMS*.txt

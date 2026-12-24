@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+httpx>=0.27
+pydantic-settings>=2.2
+cryptography>=42
+python-multipart>=0.0.9
+itsdangerous>=2.1
+pillow>=10   # brightness check before any vision-model call
