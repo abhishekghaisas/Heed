@@ -1,6 +1,6 @@
 # Staging session: first real contact with Ring
 
-Goal: turn every UNVERIFIED item in the README into a fact (or a bug). Do the steps in order; each one needs less setup than the next.
+Goal: turn every UNVERIFIED item in the build log (`docs/BUILD_LOG.md`) into a fact (or a bug). Do the steps in order; each one needs less setup than the next.
 Use YOUR OWN Ring account and devices only, and only point the indoor camera where everyone in view has agreed.
 
 ## 0. Before you start
@@ -19,7 +19,7 @@ Use YOUR OWN Ring account and devices only, and only point the indoor camera whe
    python tools/ring_probe.py devices
    python tools/ring_probe.py status <device_id from the output>
    ```
-   Output is saved under `probe_out/` (gitignored). Compare to the README guesses: device attribute names, status shape, capability names.
+   Output is saved under `probe_out/` (gitignored). Compare to the guesses in `docs/BUILD_LOG.md`: device attribute names, status shape, capability names.
 4. Snapshot timing and the timestamp unit (needs a recording to exist, so walk in front of the camera first):
    ```
    python tools/ring_probe.py snapshot <device_id> --seconds-ago 10 --unit ms
@@ -40,7 +40,7 @@ Use YOUR OWN Ring account and devices only, and only point the indoor camera whe
 
 ## 3. Public HTTPS tunnel
 Ring needs HTTPS URLs that stay the same while you test. Prefer a tunnel with a **stable hostname** (e.g. an ngrok static domain or a Cloudflare named tunnel: check current free-tier terms), otherwise you must re-enter all four URLs every restart.
-Running on your laptop means Ring API calls leave from a home IP, so the datacenter-IP 406 problem in the README should not appear yet.
+Running on your laptop means Ring API calls leave from a home IP, so the datacenter-IP 406 problem noted in `docs/BUILD_LOG.md` should not appear yet.
 
 ## 4. Configure and run
 ```
@@ -81,24 +81,24 @@ python tools/ring_probe.py --from-db devices          # note: --from-db goes BEF
 Then: assign a person and a camera through the API (`/api/people`, `PATCH /api/devices/{id}`), walk in front of the camera, and read the `webhook` trace line:
 where is `sub_type` (`data.subType` or `attributes.sub_type`)? Is `timestamp` epoch ms? Does it match the clock time you moved? Is `X-Signature` really `sha256=<hex>`? Which other headers are present?
 
-## 7. Findings table (fill in, then change code and README)
+## 7. Findings table (fill in, then change code and the build log)
 | Question | Guess in code | What Ring actually does | Code to change |
 |---|---|---|---|
 | Playground gives a token? how | unknown | **Yes** (Dec 20): JWT, 30-min life, scope `ava.v1:read` | done |
 | Device list: name / type field names | `name`, `description` | **`attributes.name`, `image_url`**; status/capabilities/configurations/location via `relationships` | done (F21) |
 | Status payload shape | `status`/`online` keys | **`online` bool, `reported_at` ISO, `state`, `audio.snooze`** inside `included` type `device-status` | done; still check `GET .../status` |
-| Log in with Ring triggers token exchange? | yes (FAQ) | | runbook step 5 |
-| Token exchange form fields | `code`, `client_id` | | `routes.token_exchange` |
-| Account link query params | `nonce`, `time` (ms) | | `routes.account_link` |
-| Capabilities / configurations / status shapes | unknown | **Verified Dec 21** (README section 19) | done |
-| Webhook header / signature format | `X-Signature: sha256=hex` | | `security.verify_signature` |
+| Log in with Ring triggers token exchange? | yes (FAQ) | untested; the Emulator's Link account does (Dec 22) | step 5 |
+| Token exchange form fields | `code`, `client_id` | **Verified Dec 22**: form-encoded, `client_id` + `code` (74 chars) | done |
+| Account link query params | `nonce`, `time` (ms) | **Verified Dec 22**: `nonce` (43 chars), `time` in ms | done |
+| Capabilities / configurations / status shapes | unknown | **Verified Dec 21** (`docs/BUILD_LOG.md` section 19) | done |
+| Webhook header / signature format | `X-Signature: sha256=hex` | **Verified Dec 22**: `sha256=` + 64 hex; sender `Java-http-client`; `request_id` is 32 hex | done |
 | `sub_type` location | both parsed | | `worker.parse_event` |
 | Webhook `timestamp` unit / vs recording | epoch ms | | `worker.parse_event` |
-| Snapshot timestamp unit accepted | ms | **ms, verified**: Ring searches +/-5 s around it; seconds gives 403 TIME_RANGE_NOT_AUTHORIZED (README section 21) | done |
+| Snapshot timestamp unit accepted | ms | **ms, verified**: Ring searches +/-5 s around it; seconds gives 403 TIME_RANGE_NOT_AUTHORIZED (`docs/BUILD_LOG.md` section 21) | done |
 | Where is "not ready" signalled | POST: 416/425/403 | **Also at the pre-signed download (416)** (F23) | done |
 | Delay: motion to snapshot available | unmeasured (retry 5-30 s) | | `description_retry_schedule_s` |
 | Snapshot size, watermark, luminance | unknown | | `vision` thresholds |
 | Event types seen besides motion/button | none | | `worker.handle_event` |
 
 ## 8. Clean up
-Delete `staging_trace.jsonl` and `probe_out/` when finished (real device and account data). Turn `DEBUG_TRACE_FILE` off. Update the README: move each confirmed item from UNVERIFIED to VERIFIED, and add any failure to the failures table.
+Delete `staging_trace.jsonl` and `probe_out/` when finished (real device and account data). Turn `DEBUG_TRACE_FILE` off. Update `docs/BUILD_LOG.md`: move each confirmed item from UNVERIFIED to VERIFIED, and add any failure to the failures table.
