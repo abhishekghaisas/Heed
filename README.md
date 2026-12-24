@@ -100,7 +100,7 @@ GET); components array in the request **body** for multi-camera devices; waterma
 - Verified cross-caregiver isolation by test (one caregiver cannot read or modify another's people, devices or tests).
 - Poison webhook rows don't block the queue (stop after 5 attempts).
 
-## 8. Failures and fixes (kept honest on purpose)
+## 8. Failures and fixes
 
 | # | What went wrong | Cause | Fix / lesson |
 |---|---|---|---|
@@ -130,7 +130,7 @@ GET); components array in the request **body** for multi-camera devices; waterma
 - Rate limit is 100 requests/s per partner; the client backs off on 429 using `Retry-After`.
 - `RingError` messages never contain tokens or pre-signed URLs; keep it that way.
 
-## 10. Not built (depends on interviews or Ring)
+## 10. Not built yet
 
 - Which channels the older adult actually gets (web push, speech, watch, Braille), caregiver UI, alert wording, default timeouts,
   whether motion alerts are wanted or only doorbell presses, daily summary.
@@ -160,31 +160,10 @@ Turn each finding into a code fix and move it from UNVERIFIED to VERIFIED above.
 | **Ring app itself** | VoiceOver reported usable by at least one blind user after a recent update (single forum report). | Weakens "screen readers can't use Ring" as a pitch. | Alert delivery before the app is opened; caregiver loop. |
 | **iOS / Android sound recognition** (from memory, NOT searched) | Detects physical doorbell sounds, alerts the user. | Low: doesn't see Ring notifications. | Verify before citing. |
 
-**Where Heed is different (the pitch):** (1) match the alert channel to the person's actual senses; (2) a perception test during setup;
+**Where Heed is different:** (1) match the alert channel to the person's actual senses; (2) a perception test during setup;
 (3) acknowledge, then escalate to a human when the person didn't perceive it; (4) monitor the whole alerting chain. No product found does all four.
 
-**Consequences for the build:**
-- **Stage 2 is not a differentiator.** Judges will ask "doesn't Ring do this?" Prefer using Ring's own description text if the Partner API
-  exposes it (see Q1 below); if it does, remove our vision provider, the consent screen and the privacy-policy burden entirely.
-  Keep our own Stage 2 only for channels Ring's text doesn't reach (speech to hearing aids, Braille display).
-- Lead demos and the Aging-prize story with the perception loop, not with descriptions.
-- Don't pitch the health monitor as unique; pitch it as part of the chain.
-
-## 13. Open questions for the Ring email (add to the draft)
-
-1. **NEW:** Do Ring's Video Descriptions (the AI text, plus Single Event / Unusual Event Alerts) appear in the Partner API, for example in
-   Event History or webhooks? Can a partner app use them, and does that need any subscription on the customer's side?
-2. When do dynamic scopes (sensors, chimes) reach general availability, and can a sensor app publish by March 1, 2027?
-3. Are camera/doorbell webhooks and snapshots fully GA today?
-4. Does the Sensors API expose the Outside Door Sensor Gen 3?
-5. Content Policy / Program Requirements: any restriction on sending snapshots to a third-party model, on SMS or push escalation, or extra review for
-   accessibility apps? Is there an abuse-report format Ring expects?
-6. Which Ring account does the challenge Multi Plan attach to?
-7. Does the challenge include any messaging or infrastructure credits (e.g. for SMS)? (Do not count on it.)
-8. Does the timestamp in the `motion_detected` webhook match a recording start, and in what unit does `at_timestamp` expect it?
-9. Where does `sub_type` live in the v1.1 payload (`data.subType` or `attributes.sub_type`)?
-
-## 14. SMS decision (Dec 17, 2026)
+## 13. SMS decision (Dec 17, 2026)
 
 SMS carrier registration costs money and calendar time. From Twilio's published pricing and reseller pages (figures differ by a few dollars and change often;
 confirm before paying): sole-proprietor 10DLC about $19.50 one-time (brand ~$4-4.50 + campaign vetting $15, vetting non-refundable) plus ~$2/month, one
@@ -192,7 +171,7 @@ number, ~1,000 msgs/day to T-Mobile; standard brand about $61 up front and up to
 (number rental and per-message fees still apply; at most a few cents per alert). Toll-free verification now asks for separate privacy-policy and terms URLs,
 and carriers expect recipient opt-in. **Decision pending:** avoid SMS for v1 (web push + email + voice-call backstop) or use toll-free. SMS stays a one-class plug-in (`channels.py`).
 
-## 15. Haptic alert vocabulary (decision Dec 18, 2026: we build this)
+## 14. Haptic alert vocabulary (decision Dec 18, 2026: we build this)
 
 **Idea:** each Ring alert type is a short, learnable vibration pattern, so a deafblind person can tell "door" from "motion" from "problem"
 by touch alone. Because the set of alerts is tiny, a person can recognise a pattern from its start (guessing from a prefix is a hypothesis to test).
@@ -226,7 +205,7 @@ simple rhythm patterns with no Braille knowledge needed); how fast and how long 
 **Next steps:** (1) `ios/` holds a tiny foreground practice app (SwiftUI + Core Haptics; real iPhone only; free Apple ID works, rebuild every 7 days) with Feel, Test (perception quiz) and Tune tabs; **written but never compiled or run, so expect a first-build fix**; `tools/export_swift.py` regenerates its `Patterns.swift` (in `ios/HeedHaptics/HeedHaptics/` once the Xcode project exists) from `heed/haptics.py` and a test fails if they drift;
 (2) decide whether an Android app is realistic without an Android device; (3) take printed pattern cards ("TAP rest rest TAP TAP rest") to interviews.
 
-## 16. Staging tooling (Dec 18, 2026)
+## 15. Staging tooling (Dec 18, 2026)
 - `docs/STAGING.md`: step-by-step runbook (Playground first, then portal, tunnel, linking, real webhooks) with a findings table.
 - `tools/ring_probe.py`: calls `/v1/devices`, status and snapshot with a Playground token (`RING_ACCESS_TOKEN`) or Heed's stored tokens (`--from-db`);
   prints key paths/types (not secrets), saves raw output to `probe_out/`, times snapshots and tries both timestamp units.
@@ -238,7 +217,7 @@ simple rhythm patterns with no Braille knowledge needed); how fast and how long 
   staging users are authorised via Test > Log in with Ring (up to 10); Ring's FAQ says that flow runs the normal token exchange + account link, while one third-party project says it only
   grants staging access and linking happens from the app's Ring Appstore page: **unresolved until the first real run**.
 
-## 17. Call-triggered vibration (hand-tested Dec 19, 2026)
+## 16. Call-triggered vibration (hand-tested Dec 19, 2026)
 
 **Result: it works.** On an iPhone, a Google Voice call from a number saved as a contact with a custom vibration made the phone play that
 contact's vibration in **every scenario on the checklist**: unlocked, locked, silent switch on, Sleep Focus on, in a pocket, on a bed or nightstand.
@@ -271,7 +250,7 @@ Failures and corrections added with this work:
 | F19 | I offered a foreground "nightstand mode" as a route to real alerts | iOS stops the haptic engine when the app is backgrounded, closed, locked, killed or interrupted; the person cannot tell it has stopped | Dropped as a primary design; the call route replaces it. |
 | F20 | My first call-channel test expected silence while the caregiver was also messaged | Test shared one recording channel for both | Correct behaviour; test now asserts the caregiver was told and Maria was not called. |
 
-## 18. First real Ring data (Dec 20, 2026, Playground token, no server)
+## 17. First real Ring data (Dec 20, 2026, Playground token, no server)
 
 **Success.** `GET /v1/devices?include=status,capabilities` returned HTTP 200 in 0.7 s for the Playground's synthetic device. The token (from the Playground) lasted
 30 minutes and carried the scope `ava.v1:read`. Response headers contained `x-request-id` (keep it for support tickets) and no rate-limit headers.
@@ -295,7 +274,7 @@ snapshots/webhooks, and `reported_at` freshness (status can lag up to an hour, s
 | F21 | Device online status would never be read from Ring's real response | Code looked up status by device id under the key `status`; Ring links it via `relationships` and calls it `device-status` | Resolve relationships; tests with the real payload shape. |
 | F22 | The Playground token (a JWT whose payload contains app and account identifiers) was pasted into chat inside the command line | Pasting a whole command | It expires in 30 minutes, but treat tokens, client ids and device ids as private; share only the probe's masked output. |
 
-## 19. More real Ring data (Dec 21, 2026): capabilities, configurations, status
+## 18. More real Ring data (Dec 21, 2026): capabilities, configurations, status
 
 All three calls returned HTTP 200 for the Playground's synthetic device. **VERIFIED shapes:**
 - `GET /v1/devices/{id}/capabilities`: supported capabilities are objects, unsupported ones are `null`. `button_press.supported: true` marks a doorbell. Also `video`
@@ -316,7 +295,7 @@ All three calls returned HTTP 200 for the Playground's synthetic device. **VERIF
 what a real indoor camera, a real doorbell or a contact sensor report (this was one synthetic device); `reported_at` here equalled the moment the token was issued, so it probably reflects the synthetic device, not real behaviour;
 the Event History endpoint; snapshots.
 
-## 20. First real snapshot request (Dec 21, 2026, Playground device)
+## 19. First real snapshot request (Dec 21, 2026, Playground device)
 
 **VERIFIED:**
 - `POST /v1/devices/{id}/media/image/download` with `{"type": "at_timestamp", "timestamp": <epoch ms>}` and a token whose scope is only `ava.v1:read` returned **HTTP 303 in 0.72 s**.
@@ -336,7 +315,7 @@ Probe: `python tools/ring_probe.py snapshot $DEVICE_ID --seconds-ago 10 --poll 6
 | F23 | Snapshot retries would never have run | 416/425 was only recognised on the POST; Ring also returns it at the pre-signed download | Handle it at both steps; tests script the download status. |
 | F24 | `read -s` hung the terminal; then `echo ${#TOKEN}` showed 35 | macOS caps a `read` line near 1024 chars (tokens are ~1300), and the clipboard held my command, not the token | Runbook now uses `pbpaste`, with a length check before and after. |
 
-## 21. Snapshot semantics learned from real errors (Dec 21, 2026)
+## 20. Snapshot semantics learned from real errors (Dec 21, 2026)
 
 Experiments: three runs against the Playground device (`--seconds-ago 10`, `--poll 30`, and `--unit s`).
 
@@ -355,14 +334,14 @@ but is logged distinctly. Revisit once a real camera shows whether 403 ever prec
 **Still UNVERIFIED:** time from motion to a fetchable recording; image size, watermark and any recording-vs-still header; whether the window is always exactly 5 s; what `latest_in_range` looks like.
 Next: link the kit camera (portal + tunnel) and run `--poll 90` right after real motion.
 
-## 22. Portal notes (Dec 22, 2026)
+## 21. Portal notes (Dec 22, 2026)
 - The Test page stays locked until App information (four tabs for a Public app) and Account linking are saved. Drafts and placeholder images are in `portal/` (outputs), within Ring's character limits.
 - Account linking has **Staging** and **Production** tabs; Production offers "Copy from staging settings". Changing the Account Link, App Homepage or Token Exchange URL after validation means validating again.
 - **Test with Ring Emulator** (virtual user, locations, cameras/doorbells, on-demand events) needs no Ring account or devices and sends signed webhooks to the staging Webhook URL: the quickest source of real payloads.
   `tools/dev_setup.py` (dev only) assigns the emulator's devices to a person so alerts fire.
 - Ring's docs say staging users need a US Ring account with an active Ring Protection plan, and only US-located devices are supported.
 
-## 23. First real account link (Dec 22, 2026, Ring Emulator virtual user): VERIFIED against Ring
+## 22. First real account link (Dec 22, 2026, Ring Emulator virtual user): VERIFIED against Ring
 
 The whole one-way linking flow worked end to end against Ring's real servers (the browser landed on `/welcome` showing the linked email).
 
@@ -387,7 +366,7 @@ The whole one-way linking flow worked end to end against Ring's real servers (th
 **Still UNVERIFIED:** motion and button-press payloads (not yet triggered), `device_offline`/`device_online` payloads, `sub_type` location, snapshot timing against a real recording (the emulator's cameras have no real media; the kit camera is needed),
 what `subscription_*` events look like, and behaviour of real (not virtual) accounts.
 
-## 24. A day of real worker logs (Dec 22-23, 2026): VERIFIED and FIXED
+## 23. A day of real worker logs (Dec 22-23, 2026): VERIFIED and FIXED
 
 The worker ran for about 24 hours against Ring's real servers with the emulator's linked account.
 
@@ -406,7 +385,7 @@ The worker ran for about 24 hours against Ring's real servers with the emulator'
 
 Operational notes: device ids and account ids appear in URLs and event ids; they are not secrets but are private, so keep logs and traces local and short-lived.
 
-## 25. First real alerts end to end (Dec 23, 2026, Ring Emulator events)
+## 24. First real alerts end to end (Dec 23, 2026, Ring Emulator events)
 
 Three events triggered from the emulator (two motion, one doorbell press) each produced an alert in the worker:
 `Motion was detected. (Playground Device)` at 12:38:15 and 12:38:23, and `Someone is at the door. (Playground Device)` at 12:38:25.
@@ -421,7 +400,7 @@ That log was from a worker started before the quick-sync and URL-logging fixes: 
 
 **Still UNVERIFIED:** the raw bodies of `motion_detected` / `button_press` (where `sub_type` sits, any classification fields), `device_offline` / `device_online`, the acknowledge and escalation loop with real alerts, and snapshots from a camera with real recordings.
 
-## 26. Acknowledge loop timing and two safety gaps (Dec 23, 2026, restarted worker)
+## 25. Acknowledge loop timing and two safety gaps (Dec 23, 2026, restarted worker)
 
 **Verified with real Ring emulator events:** alerts fired and each reminder followed its alert by 60.3 s (the configured 60 s plus up to one 2 s tick); each alert has its own acknowledge link;
 the URL-logging fix works (no `httpx` request lines after the restart). The pasted log ended before the escalation window, and with no SMS configured a failed escalation wrote nothing to the log.
